@@ -1,0 +1,2 @@
+Based on the averagesfrom song.db (energy, valence, and danceability), this listener's 2018 audio aura leans [paste your summary using the numbers above].
+An unweighted average across the top 100 songs can be misleading because extreme tracks cancel out, one-off playlists or shared accounts skew the mix, and play counts or listening durations aren't weighted. Better approaches would weight songs by total streams or minutes listened , group tracks into mood clusters instead of collapsing to a single mean, or incorporate tempo and speechiness.

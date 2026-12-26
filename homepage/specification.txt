@@ -1,0 +1,22 @@
+HTML tags used (10+ beyond html, head, body, title):
+1. nav
+2. main
+3. section
+4. article
+5. h1
+6. p
+7. ul
+8. table
+9. form
+10. footer
+
+CSS properties used in styles.css (5+):
+1. background-color
+2. color
+3. font-family
+4. border-radius
+5. box-shadow
+6. padding
+
+JavaScript: Added DOM event listeners in script.js to cycle a welcome note on the homepage and handle client-side form feedback on the contact page.
+Bootstrap: Integrated Bootstrap 5.3.8 responsive navbar, cards, tables, buttons, and grid utilities across all four pages.

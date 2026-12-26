@@ -1,0 +1,11 @@
+sort1 uses: Bubble Sort
+
+How do you know?: sort1 is much faster on sorted input (0.052s) than on reversed (0.226s) or random input (0.206s). This is consistent with Bubble Sort, which can finish quickly when the list is already sorted but takes much longer when many elements need to be swapped.
+
+sort2 uses: Merge Sort
+
+How do you know?: sort2 takes almost the same amount of time for sorted (0.045s), reversed (0.046s), and random (0.047s) input. This is consistent with Merge Sort, which has similar performance regardless of the initial ordering of the data.
+
+sort3 uses: Selection Sort
+
+How do you know?: sort3 takes a similar amount of time for sorted (0.140s), reversed (0.143s), and random (0.163s) input, and is slower than sort2. This is consistent with Selection Sort, which repeatedly searches for the smallest element regardless of how the data is initially ordered.

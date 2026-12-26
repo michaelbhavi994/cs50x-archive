@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet">
+        <link href="styles.css" rel="stylesheet">
+        <title>Trivia!</title>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Part 1: Multiple choice
+                const buttons = document.querySelectorAll('.mc-btn');
+                const mcFeedback = document.querySelector('#mc-feedback');
+
+                buttons.forEach(function(button) {
+                    button.addEventListener('click', function() {
+                        // Reset all buttons first so clicking another choice updates cleanly
+                        buttons.forEach(function(btn) {
+                            btn.style.backgroundColor = '';
+                            btn.style.color = '';
+                        });
+
+                        if (button.dataset.correct === 'true') {
+                            button.style.backgroundColor = 'green';
+                            button.style.color = 'white';
+                            mcFeedback.textContent = 'Correct!';
+                        } else {
+                            button.style.backgroundColor = 'red';
+                            button.style.color = 'white';
+                            mcFeedback.textContent = 'Incorrect';
+                        }
+                    });
+                });
+
+                // Part 2: Free response
+                const input = document.querySelector('#fr-input');
+                const checkBtn = document.querySelector('#fr-check');
+                const frFeedback = document.querySelector('#fr-feedback');
+
+                function checkFreeResponse() {
+                    const answer = input.value.trim().toLowerCase();
+                    if (answer === 'python') {
+                        input.style.backgroundColor = 'green';
+                        input.style.color = 'white';
+                        frFeedback.textContent = 'Correct!';
+                    } else {
+                        input.style.backgroundColor = 'red';
+                        input.style.color = 'white';
+                        frFeedback.textContent = 'Incorrect';
+                    }
+                }
+
+                checkBtn.addEventListener('click', checkFreeResponse);
+                input.addEventListener('keydown', function(event) {
+                    if (event.key === 'Enter') {
+                        checkFreeResponse();
+                    }
+                });
+            });
+        </script>
+    </head>
+    <body>
+        <div class="header">
+            <h1>Trivia!</h1>
+        </div>
+
+        <div class="container">
+            <div class="section">
+                <h2>Part 1: Multiple Choice</h2>
+                <hr>
+                <h3>Which data structure uses Last-In, First-Out (LIFO) ordering?</h3>
+                <button class="mc-btn" data-correct="false">Queue</button>
+                <button class="mc-btn" data-correct="true">Stack</button>
+                <button class="mc-btn" data-correct="false">Hash Table</button>
+                <p id="mc-feedback"></p>
+            </div>
+
+            <div class="section">
+                <h2>Part 2: Free Response</h2>
+                <hr>
+                <h3>Which programming language is named after a British comedy group?</h3>
+                <input id="fr-input" type="text" placeholder="Type your answer">
+                <button id="fr-check" type="button">Check Answer</button>
+                <p id="fr-feedback"></p>
+            </div>
+        </div>
+    </body>
+</html>
+
