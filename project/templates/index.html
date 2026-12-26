@@ -1,0 +1,193 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard — Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Spent ({{ selected_month }})</div>
+                <div class="fs-3 fw-bold">{{ total_spent | inr }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Monthly Budget</div>
+                <div class="fs-3 fw-bold">
+                    {% if monthly_limit is not none %}
+                        {{ monthly_limit | inr }}
+                    {% else %}
+                        Not set
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small">Remaining</div>
+                <div class="fs-3 fw-bold {% if remaining is not none and remaining < 0 %}text-danger{% elif remaining is not none %}text-success{% endif %}">
+                    {% if remaining is not none %}
+                        {{ remaining | inr }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Add Expense</div>
+            <div class="card-body">
+                <form action="{{ url_for('add_expense') }}" method="post" class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="amount">Amount (₹)</label>
+                        <input type="number" step="0.01" min="0.01" class="form-control" id="amount" name="amount" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="spent_on">Date</label>
+                        <input type="date" class="form-control" id="spent_on" name="spent_on" value="{{ today }}" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="category">Category</label>
+                        <select class="form-select" id="category" name="category" required>
+                            {% for cat in categories %}
+                                <option value="{{ cat }}">{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="note">Note</label>
+                        <input type="text" class="form-control" id="note" name="note" placeholder="Lunch, metro, etc.">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Add Expense</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Set Monthly Budget</div>
+            <div class="card-body">
+                <form action="{{ url_for('set_budget') }}" method="post" class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="budget_month">Month</label>
+                        <input type="month" class="form-control" id="budget_month" name="month" value="{{ selected_month }}" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="monthly_limit">Limit (₹)</label>
+                        <input type="number" step="0.01" min="0.01" class="form-control" id="monthly_limit" name="monthly_limit"
+                               value="{{ monthly_limit if monthly_limit is not none else '' }}" required>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-outline-primary">Save Budget</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Spending by Category</div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="categoryChart" height="240"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="fw-semibold">Expenses</span>
+                <form action="{{ url_for('index') }}" method="get" class="d-flex gap-2">
+                    <input type="month" class="form-control form-control-sm" name="month" value="{{ selected_month }}">
+                    <select class="form-select form-select-sm" name="category">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-secondary">Filter</button>
+                </form>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Note</th>
+                                <th class="text-end">Amount</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exp in expenses %}
+                                <tr>
+                                    <td>{{ exp.spent_on }}</td>
+                                    <td><span class="badge text-bg-secondary">{{ exp.category }}</span></td>
+                                    <td>{{ exp.note or "—" }}</td>
+                                    <td class="text-end fw-semibold">{{ exp.amount | inr }}</td>
+                                    <td class="text-end">
+                                        <form action="{{ url_for('delete_expense', expense_id=exp.id) }}" method="post" class="d-inline">
+                                            <input type="hidden" name="month" value="{{ selected_month }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">No expenses for this filter yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(async function () {
+    const res = await fetch("{{ url_for('api_summary', month=selected_month) }}");
+    const data = await res.json();
+    const canvas = document.getElementById("categoryChart");
+    if (!canvas || !data.values.length) return;
+
+    new Chart(canvas, {
+        type: "doughnut",
+        data: {
+            labels: data.labels,
+            datasets: [{
+                data: data.values,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: "bottom" }
+            }
+        }
+    });
+})();
+</script>
+{% endblock %}
